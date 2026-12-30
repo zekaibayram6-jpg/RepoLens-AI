@@ -37,7 +37,7 @@ Action, GitHub üzerinde Ubuntu ortamında çalışır ve kendi Python ortamın�
 
 **Veri ve izinler** — Dosya yolları ve seçilen kaynak kod parçaları Gemini API'ye gönderilir. Filtreler tüm hassas verileri tespit edemez. Yalnızca paylaşma iznin olan projelerde kullan. Kullanım, anahtarın bağlı olduğu Google projesinin kotasına tabidir. İş akışına yalnızca güvendiğin kişilerin yazabildiği bir dalda izin ver.
 
-**README güncellemeleri** — İlk çalışmada mevcut metnin sonuna bir alan eklenir. Sonraki çalışmalarda yalnızca `<!-- AUTO:START -->` ve `<!-- AUTO:END -->` arasındaki metin değişir. Elle eklediğin notları bu alanın dışında tut. Dal kuralları botun doğrudan push etmesini engelliyorsa bu sürümün commit adımı başarısız olur.
+**README güncellemeleri** — İlk çalışmada mevcut metnin sonuna bir alan eklenir. Sonraki çalışmalarda yalnızca `AUTO:START` ve `AUTO:END` arasındaki metin değişir. Elle eklediğin notları bu alanın dışında tut. Dal kuralları botun doğrudan push etmesini engelliyorsa bu sürümün commit adımı başarısız olur.
 
 ---
 
