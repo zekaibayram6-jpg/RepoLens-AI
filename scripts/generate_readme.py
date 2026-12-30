@@ -8,10 +8,10 @@ from pathlib import Path
 
 from google import genai
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.getenv('GITHUB_WORKSPACE') or Path(__file__).resolve().parents[1]).resolve()
 DOC = ROOT / 'README.md'
 START, END = '<!-- AUTO:START -->', '<!-- AUTO:END -->'
-EXT = set('.py .js .jsx .ts .tsx .html .css .cs .csproj .java .go .rs .php .vue'.split())
+EXT = set('.py .js .jsx .ts .tsx .html .css .cs .csproj .cshtml .razor .sql .kt .swift .c .cpp .h .rb .java .go .rs .php .vue'.split())
 SKIP = set('__pycache__ node_modules venv vendor dist build bin obj target coverage secrets'.split())
 PRIVATE = re.compile(r'secret|credential|password|token|private[_.-]?key|api[_.-]?key|settings|config', re.I)
 RISK = re.compile(
@@ -111,12 +111,13 @@ def main():
     key = os.getenv('GEMINI_API_KEY', '').strip()
     if not key:
         raise SystemExit('GEMINI_API_KEY tanımlı değil.')
-    if DOC.is_symlink():
+    if DOC.is_symlink() or (DOC.exists() and not DOC.is_file()):
         raise SystemExit('README sembolik bağlantı olamaz.')
     old = DOC.read_text(encoding='utf-8') if DOC.exists() else ''
+    update(old, 'validation')
     data = collect()
     prompt = (
-        'Türkçe, profesyonel bir README yaz. Yalnız Markdown döndür. '
+        'Türkçe, öz ve profesyonel bir README yaz. 400 kelimeyi aşma. Yalnız Markdown döndür. '
         'İlk satır # Proje Adı biçiminde gerçek başlık olsun. '
         'Şu başlıkları ## ile aynen kullan ve her birini doldur.\n'
         + '\n'.join('## ' + h for h in HEADINGS)
@@ -127,7 +128,7 @@ def main():
     )
     if data['proje'] == 'zekaibayram6-jpg/RepoLens-AI':
         prompt += ('Bu proje RepoLens AI, GitHub Actions ile main push olaylarında README üreten '
-                   'bir Python 3.11 otomasyonudur. examples/repo_stats.py sadece örnektir. '
+                   'başka depolardan da çağrılabilen bir Python 3.11 composite Action paketidir. examples/repo_stats.py sadece örnektir. '
                    'requirements.txt ile google-genai kurulur. GEMINI_API_KEY Actions secret gerekir. '
                    'python scripts/generate_readme.py --check çevrimdışı test yapar. '
                    'Bot AUTO:START ve AUTO:END arasını günceller ve [skip ci] ile commit eder.\n')
