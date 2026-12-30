@@ -1,3 +1,46 @@
+## Başka bir projeye kurulum
+
+[**repolens.yml dosyasını aç**](examples/repolens.yml) · [Action tanımı](action.yml)
+
+1. Hedef depoda **Settings → Secrets and variables → Actions → New repository secret** yolunu aç. Adı `GEMINI_API_KEY` olan bir secret ekle. Değerini YAML içine yazma. Bu depodaki secret başka depolara otomatik aktarılmaz.
+2. Örneği hedef deponun varsayılan dalında **.github/workflows/repolens.yml** olarak kaydet. Kodunu Git ile takip ettiğin bir projede kullan. Python betiğini veya bağımlılık dosyasını kopyalaman gerekmez.
+3. **Actions → RepoLens AI** altında çalıştırmayı kontrol et. Elle başlatmak için **Run workflow** düğmesini kullan ve varsayılan dalı seç.
+
+<details>
+<summary>Tek dosyalık iş akışını göster</summary>
+
+```yaml
+name: RepoLens AI
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: repolens-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  readme:
+    if: github.ref_name == github.event.repository.default_branch && github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: zekaibayram6-jpg/RepoLens-AI@9a3cbfb6111078c2300151364d0a84c8a8162fe1
+        with:
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+```
+
+</details>
+
+Action, GitHub üzerinde Ubuntu ortamında çalışır ve kendi Python ortamını kurar. Örnek belirli bir commit'e sabitlenmiştir. Güncellemeler için inceleyip yeni sürümün commit kimliğini kullan. Aynı işi yapan eski bir workflow varsa iki otomasyonu aynı anda çalıştırma.
+
+**Veri ve izinler** — Dosya yolları ve seçilen kaynak kod parçaları Gemini API'ye gönderilir. Filtreler tüm hassas verileri tespit edemez. Yalnızca paylaşma iznin olan projelerde kullan. Kullanım, anahtarın bağlı olduğu Google projesinin kotasına tabidir. İş akışına yalnızca güvendiğin kişilerin yazabildiği bir dalda izin ver.
+
+**README güncellemeleri** — İlk çalışmada mevcut metnin sonuna bir alan eklenir. Sonraki çalışmalarda yalnızca `<!-- AUTO:START -->` ve `<!-- AUTO:END -->` arasındaki metin değişir. Elle eklediğin notları bu alanın dışında tut. Dal kuralları botun doğrudan push etmesini engelliyorsa bu sürümün commit adımı başarısız olur.
+
+---
+
 <!-- AUTO:START -->
 # RepoLens AI
 
